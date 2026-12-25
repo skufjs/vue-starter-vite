@@ -3,7 +3,7 @@
 Этот репозиторий — **минимальный boilerplate** для быстрого развертывания «голого» Vue + Vite в Docker. Проект рассчитан на скаффолдер `npm create vite@latest -- --template vue` — **без Vue Router, Pinia, Vitest, ESLint/Prettier**. Сделан по образу и подобию Laravel-стартера (`laravel-starter-nginx-uds`): та же структура `docker/`, те же имена compose-файлов и единый «язык команд» через `Makefile`.
 
 > **Когда брать этот вариант, а когда [`vue-starter`](../vue-starter)?**
-> - **`vue-starter-vite` (этот):** виджеты, embed-приложения, learning-проекты, простые статические страницы — когда хочется самому собрать стек. Здесь **нет** таргетов `make npm-lint` / `npm-test` / `npm-format` / `npm-type-check`.
+> - **`vue-starter-vite` (этот):** виджеты, embed-приложения, learning-проекты, простые статические страницы — когда хочется самому собрать стек. Здесь **нет** таргетов `make lint` / `test` / `format` / `type-check`.
 > - **`vue-starter`:** полноценные SPA (админки, дашборды) со всем стеком — Vue Router, Pinia, Vitest, ESLint, Prettier (опционально TypeScript). Большинство реальных проектов идут именно туда.
 
 ## 🚀 Основные возможности
@@ -30,7 +30,7 @@
 *   `docker/` — Dockerfiles и конфигурационные файлы для Node и Nginx.
 *   `docker-compose.yml` — Базовая конфигурация и разработка (Vite HMR).
 *   `docker-compose.prod.yml` — Прод-конфигурация (для деплоя, без проброса портов).
-*   `docker-compose.prod.local.yml` — Локальный запуск production-сборки.
+*   `docker-compose.prod.local.yml` — добавка для запуска production на своей машине.
 *   `Makefile` — Главный пульт управления проектом.
 
 ## 🛠 Быстрый старт (Development)
@@ -57,7 +57,7 @@
 *   `make up-prod` — Запустить production-сборку локально (Nginx на порту `8060`).
 *   `make down` — Остановить контейнеры.
 *   `make setup` — Полная инициализация проекта.
-*   `make npm-add PACKAGE=axios` — Установить npm-пакет в контейнере.
+*   `make npm-require PACKAGE=axios` — Установить npm-пакет в контейнере.
 *   `make npm-build` — Собрать production-статику.
 *   `make shell-node` — Войти в консоль Node-контейнера.
 *   `make info` — Показать информацию о портах и сервисах.

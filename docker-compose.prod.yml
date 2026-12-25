@@ -5,6 +5,11 @@ services:
       context: .
       dockerfile: docker/nginx.Dockerfile
       target: production
+      # Вписываются в код сайта при сборке. Новую переменную добавьте сюда,
+      # в .env.production и в nginx.Dockerfile (ARG)
+      args:
+        VITE_APP_TITLE: ${VITE_APP_TITLE:-}
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
     image: vue-nginx-vite:latest
     pull_policy: never
     container_name: vue-nginx-vite
@@ -12,7 +17,7 @@ services:
     networks:
       - vue-vite-network
     healthcheck:
-      test: [ "CMD-SHELL", "wget -qO- http://localhost/ > /dev/null 2>&1 || exit 1" ]
+      test: [ "CMD-SHELL", "wget -qO- http://127.0.0.1/ > /dev/null 2>&1 || exit 1" ]
       interval: 10s
       timeout: 5s
       retries: 5

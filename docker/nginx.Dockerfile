@@ -15,7 +15,7 @@
 # ==============================================================================
 # Сборка статики через Vite
 # ==============================================================================
-FROM node:24-alpine AS frontend-build
+FROM node:24.24.0-alpine AS frontend-build
 
 WORKDIR /app
 
@@ -25,6 +25,9 @@ RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 
 # Копируем проект и собираем production-ассеты в /app/dist
 COPY . ./
+# Публичные настройки сайта: при сборке Vite вписывает их в код
+ARG VITE_APP_TITLE
+ARG VITE_API_BASE_URL
 RUN npm run build
 
 

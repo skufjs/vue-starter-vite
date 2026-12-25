@@ -4,12 +4,12 @@
 
 .PHONY: \
 	help check-files check-files-prod \
-	up up-prod down down-prod restart build rebuild rebuild-prod \
+	up up-prod down down-prod restart build build-prod rebuild rebuild-prod \
 	logs logs-prod logs-node logs-nginx-prod \
-	status \
+	status status-prod \
 	shell-node shell-nginx-prod \
-	setup install-deps \
-	npm npm-install npm-add npm-add-dev npm-build npm-dev \
+	setup \
+	npm npm-install npm-require npm-require-dev npm-build \
 	info validate \
 	clean clean-all dev-reset clean-prod clean-all-prod prod-reset
 
@@ -21,7 +21,7 @@ NC=\033[0m
 
 # Переменные Compose
 COMPOSE = docker compose -f docker-compose.yml
-COMPOSE_PROD = docker compose --env-file .env.production -f docker-compose.prod.local.yml
+COMPOSE_PROD = docker compose --env-file .env.production -f docker-compose.prod.yml -f docker-compose.prod.local.yml
 
 # Порт Vite (dev) из .env, по умолчанию 5173
 VITE_PORT := $(shell grep '^VITE_PORT=' .env 2>/dev/null | cut -d '=' -f 2- | tr -d '[:space:]')
@@ -29,8 +29,8 @@ ifeq ($(VITE_PORT),)
 VITE_PORT := 5173
 endif
 
-# Порт Nginx (prod local) из .env, по умолчанию 8060
-NGINX_PORT := $(shell grep '^NGINX_PORT=' .env 2>/dev/null | cut -d '=' -f 2- | tr -d '[:space:]')
+# Порт Nginx (prod local) из .env.production, по умолчанию 8060
+NGINX_PORT := $(shell grep '^NGINX_PORT=' .env.production 2>/dev/null | cut -d '=' -f 2- | tr -d '[:space:]')
 ifeq ($(NGINX_PORT),)
 NGINX_PORT := 8060
 endif
@@ -54,6 +54,7 @@ check-files: ## Проверить наличие всех необходимы�
 
 check-files-prod: ## Проверить наличие файлов для prod
 	@echo "$(YELLOW)Проверка файлов конфигурации...$(NC)"
+	@test -f docker-compose.prod.yml || (echo "$(RED)✗ docker-compose.prod.yml не найден$(NC)" && exit 1)
 	@test -f docker-compose.prod.local.yml || (echo "$(RED)✗ docker-compose.prod.local.yml не найден$(NC)" && exit 1)
 	@test -f .env.production || (echo "$(RED)✗ .env.production не найден. Создайте его из .env.production.example$(NC)" && exit 1)
 	@test -f docker/nginx.Dockerfile || (echo "$(RED)✗ docker/nginx.Dockerfile не найден$(NC)" && exit 1)
@@ -82,6 +83,9 @@ restart: ## Перезапустить контейнеры
 build: ## Собрать образы (Dev)
 	$(COMPOSE) build
 
+build-prod: ## Собрать образы (Prod)
+	$(COMPOSE_PROD) build
+
 rebuild: ## Пересобрать образы без кэша (Dev)
 	$(COMPOSE) build --no-cache
 
@@ -90,6 +94,9 @@ rebuild-prod: ## Пересобрать prod образы без кэша
 
 status: ## Статус контейнеров
 	$(COMPOSE) ps
+
+status-prod: ## Статус контейнеров (Prod)
+	$(COMPOSE_PROD) ps -a
 
 # --- Логи ---
 
@@ -120,12 +127,10 @@ setup: ## Полная инициализация проекта с нуля
 		echo "$(YELLOW)Создаю .env из .env.docker...$(NC)"; \
 		cp .env.docker .env; \
 	fi
+	@make check-files
 	@make build
-	@make up
+	$(COMPOSE) up -d --wait
 	@echo "$(GREEN)✓ Проект готов: http://localhost:$(VITE_PORT)$(NC)"
-
-install-deps: ## Установить NPM зависимости в контейнере
-	$(COMPOSE) exec $(NODE_SERVICE) npm install
 
 # --- Команды NPM ---
 
@@ -135,14 +140,11 @@ npm: ## Запустить произвольную npm-команду (make npm
 npm-install: ## Установить NPM зависимости (npm install)
 	$(COMPOSE) exec $(NODE_SERVICE) npm install
 
-npm-add: ## Установить пакет (make npm-add PACKAGE=axios)
+npm-require: ## Установить пакет (make npm-require PACKAGE=axios)
 	$(COMPOSE) exec $(NODE_SERVICE) npm install $(PACKAGE)
 
-npm-add-dev: ## Установить dev-пакет (make npm-add-dev PACKAGE=eslint)
+npm-require-dev: ## Установить dev-пакет (make npm-require-dev PACKAGE=eslint)
 	$(COMPOSE) exec $(NODE_SERVICE) npm install -D $(PACKAGE)
-
-npm-dev: ## Запустить Vite dev-server вручную
-	$(COMPOSE) exec $(NODE_SERVICE) npm run dev -- --host 0.0.0.0
 
 npm-build: ## Собрать production-статику (npm run build)
 	$(COMPOSE) exec $(NODE_SERVICE) npm run build

@@ -33,7 +33,7 @@
 
 **Итог:** подходит для виджетов, embed, обучения и простых статических страниц.
 
-> **Нужны Vue Router, Pinia, Vitest, ESLint/Prettier?** Берите полный boilerplate `vue-starter` (`npm create vue@latest`) — там весь SPA-стек и таргеты `make npm-lint` / `npm-test` / `npm-format` / `npm-type-check`.
+> **Нужны Vue Router, Pinia, Vitest, ESLint/Prettier?** Берите полный boilerplate `vue-starter` (`npm create vue@latest`) — там весь SPA-стек и таргеты `make lint` / `test` / `format` / `type-check`.
 
 ---
 
@@ -61,7 +61,7 @@
 │           └── vue.conf          # SPA-конфиг (try_files, gzip, кеш ассетов, security headers)
 ├── docker-compose.yml            # Базовая конфигурация и разработка (Vite HMR)
 ├── docker-compose.prod.yml       # Прод-конфигурация (деплой, без проброса портов)
-├── docker-compose.prod.local.yml # Prod: локальный запуск (сборка из Dockerfile)
+├── docker-compose.prod.local.yml # Добавка к prod: открытый порт на своей машине
 ├── .dockerignore                 # Исключения из контекста сборки
 ├── .env.docker                   # Шаблон Docker-переменных для .env
 ├── .env.production.example        # Пример production-переменных
@@ -88,7 +88,7 @@ cd my-vue-app
 
 > Если Node.js на хост ставить не хочется, проект можно сгенерировать через временный контейнер:
 > ```bash
-> docker run --rm -it -v "$(pwd)":/app -w /app node:24-alpine \
+> docker run --rm -it -v "$(pwd)":/app -w /app node:24.24.0-alpine \
 >   npm create vite@latest . -- --template vue
 > ```
 
@@ -109,7 +109,6 @@ cp .env.docker .env
 
 ```dotenv
 VITE_PORT=5173
-NGINX_PORT=8060
 VITE_APP_TITLE=Vue Starter Vite
 # VITE_API_BASE_URL=http://localhost:8000/api
 ```
@@ -194,9 +193,11 @@ make up-prod
 | `make down-prod` | Остановить prod-контейнеры |
 | `make restart` | Перезапустить контейнеры |
 | `make build` | Собрать образы (dev) |
+| `make build-prod` | Собрать образы (prod) |
 | `make rebuild` | Пересобрать dev-образы без кэша |
 | `make rebuild-prod` | Пересобрать prod-образы без кэша |
-| `make status` | Статус контейнеров |
+| `make status` | Статус контейнеров (dev) |
+| `make status-prod` | Статус контейнеров (prod) |
 | `make clean` | Удалить контейнеры и тома (dev) |
 | `make clean-all` | Полная очистка dev (+ образы) |
 | `make dev-reset` | Сброс среды разработки |
@@ -220,12 +221,10 @@ make up-prod
 | Команда | Описание |
 |---------|----------|
 | `make setup` | Полная инициализация проекта |
-| `make install-deps` | `npm install` в контейнере |
 | `make npm CMD="run lint"` | Любая npm-команда |
 | `make npm-install` | `npm install` |
-| `make npm-add PACKAGE=axios` | `npm install <pkg>` |
-| `make npm-add-dev PACKAGE=eslint` | `npm install -D <pkg>` |
-| `make npm-dev` | Запустить Vite вручную |
+| `make npm-require PACKAGE=axios` | `npm install <pkg>` |
+| `make npm-require-dev PACKAGE=eslint` | `npm install -D <pkg>` |
 | `make npm-build` | Production-сборка (`npm run build`) |
 | `make info` | Информация о проекте/портах |
 | `make validate` | Проверка HTTP-доступности |
@@ -293,6 +292,8 @@ make logs-prod
 - Для разных окружений (staging/production) нужны **разные сборки** образа.
 - Менять `VITE_*` без пересборки бесполезно — значение уже «зашито» в JS-бандл.
 - В коде переменные доступны через `import.meta.env.VITE_*`.
+- Новую переменную для production добавьте в три места: `.env.production`, `args` в `docker-compose.prod.yml` и `ARG` в `docker/nginx.Dockerfile`. Иначе в сборку она не попадёт.
+- Секреты в `VITE_*` не кладите: их видит любой посетитель сайта.
 
 Если нужен runtime-config без пересборки — используйте подход с подстановкой через Nginx (`sub_filter`) или внешний `config.js`, подключаемый в `index.html`.
 
@@ -323,12 +324,12 @@ make logs-prod
 ### `node_modules` «красные» в IDE
 - Выполните один раз `npm install` на хосте (только для подсветки), или
 - Настройте Node.js интерпретатор из Docker в JetBrains IDE
-  (`Settings → Languages & Frameworks → Node.js`, образ `node:24-alpine`)
+  (`Settings → Languages & Frameworks → Node.js`, образ `node:24.24.0-alpine`)
 
 ### Production-сборка не отдаётся / 404 при перезагрузке страницы
 - Убедитесь, что `npm run build` отрабатывает без ошибок (`make npm-build`)
 - SPA-маршруты обрабатываются через `try_files … /index.html` — проверьте `vue.conf`
 
 ### Новый пакет не виден в контейнере
-- Устанавливайте пакеты через контейнер: `make npm-add PACKAGE=<pkg>`
+- Устанавливайте пакеты через контейнер: `make npm-require PACKAGE=<pkg>`
 - Не запускайте `npm install` на хосте под другой ОС — бинарники не запустятся в Alpine
