@@ -154,7 +154,7 @@ info: ## Показать информацию о проекте
 	@echo "======================================"
 	@echo "$(GREEN)Сервисы:$(NC)"
 	@echo "  • Node.js 24 (Alpine) + Vite — dev-сервер с HMR"
-	@echo "  • Nginx 1.29 (Alpine)        — отдача статики dist/ (prod)"
+	@echo "  • Nginx 1.31 (Alpine)        — отдача статики dist/ (prod)"
 	@echo ""
 	@echo "$(GREEN)Структура:$(NC)"
 	@echo "  • docker/  - Dockerfiles и конфиги сервисов"

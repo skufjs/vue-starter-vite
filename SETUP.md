@@ -1,6 +1,6 @@
 # Инструкция по работе с Vue Boilerplate
 
-Этот boilerplate предназначен для быстрого развертывания Vue-проекта в Docker с архитектурой **Vite dev-server (Node.js 24) для разработки + Nginx 1.29 для production**.
+Этот boilerplate предназначен для быстрого развертывания Vue-проекта в Docker с архитектурой **Vite dev-server (Node.js 24) для разработки + Nginx 1.31 для production**.
 
 ---
 

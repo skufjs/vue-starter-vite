@@ -10,7 +10,7 @@
 
 *   **Современный стек:**
     *   **Node.js 24 (Alpine)** — dev-сервер Vite с поддержкой **Hot Module Replacement (HMR)**.
-    *   **Nginx 1.29 (Alpine)** — отдача собранной статики (`dist/`) в production.
+    *   **Nginx 1.31 (Alpine)** — отдача собранной статики (`dist/`) в production.
 *   **Разделение окружений:** готовые конфигурации для **Development** (монтирование кода + HMR) и **Production** (multi-stage сборка, иммутабельный образ со статикой внутри).
 *   **SPA-ready:** конфиг Nginx с поддержкой Vue Router в history mode (`try_files … /index.html`), gzip и кешированием хешированных ассетов.
 *   **Makefile** — автоматизация всех рутинных операций (установка, запуск, логи, npm-команды).
